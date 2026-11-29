@@ -14,6 +14,7 @@ nav,.brief{background:var(--panel);border:1px solid var(--line);border-radius:17
 .extras{margin-top:14px;color:var(--muted);font-size:.9rem}.extras strong{display:block;color:var(--gold)}.extras p{margin-top:4px}.badge{display:inline-block;color:var(--gold);border:1px solid #866340;background:#352739;border-radius:999px;padding:4px 10px;font-weight:750;margin-bottom:12px}.secret{scroll-margin-top:14px}.secret[hidden]{display:none}.action:disabled{opacity:.65;cursor:default}
 .map-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.map-head h2{margin:0}.view-toggle{border:1px solid var(--line);border-radius:8px;background:#262032;padding:5px 9px;font-size:.8rem}.map{position:relative;aspect-ratio:1.08;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#181d29}.map canvas{position:absolute;inset:0;width:100%;height:100%}.map-pin{position:absolute;translate:-50% -50%;border:2px solid #aa92a8;border-radius:50%;width:42px;height:42px;background:#241d2d;font-weight:750;box-shadow:0 2px 8px #07060ab0}.map-pin.ready{background:#ffd38d;color:#241022;border-color:#ffe0a6;box-shadow:0 0 0 5px #ffbd663c,0 0 19px #ffad6766}.map-pin.done{background:#352740;color:#ffc3db;border-color:#d983b5}.map-pin.locked{color:#d5c4d5}.map-pin[aria-current=true]{outline:2px solid #fff4eb;outline-offset:2px}.map-note{min-height:3em;margin:8px 0 2px;color:var(--muted);font-size:.85rem}.days{display:flex;gap:4px;margin:9px 0}.days span{flex:1;min-width:0;text-align:center;border-radius:7px;background:#30283a;color:var(--muted);padding:4px 0;font-size:.7rem}.days .checked{background:var(--gold);color:#211620;font-weight:800}.wide-dialog{max-width:min(720px,calc(100vw - 16px));width:100%;padding:12px;max-height:calc(100dvh - 16px)}.wide-dialog video{max-height:70dvh;margin-top:8px}.reward-total{color:var(--gold);font-weight:800}.reward-pop{animation:reward-in .32s ease-out both}@keyframes reward-in{from{opacity:.3;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.reward-pop{animation:none}}@media(max-width:690px){.layout{display:flex;flex-direction:column}.stage,nav{width:100%}.map-pin{width:44px;height:44px}}
 .district{font-weight:650;color:var(--pink)}.map-pin.discovery{width:36px;height:36px;border:1px dashed #9ad5d8;color:#d5ffff;background:#203a44}.map-pin.discovery.found{border-style:solid;background:#345661}.discoveries{margin-top:10px}.discoveries summary{cursor:pointer;color:var(--muted);font-size:.86rem}.discoveries button{margin:8px 5px 0 0}.choice-set{margin:15px 0 0;padding:0;border:0;display:flex;gap:8px;flex-wrap:wrap}.choice-set[hidden]{display:none}.choice-set legend{font-size:.85rem;color:var(--gold);margin-bottom:6px}.choice-set button[aria-pressed=true]{background:#4d2d46;border-color:var(--pink)}.choice-note{color:var(--muted);font-size:.88rem;min-height:1.5em;margin-top:8px}
+.quest-start{margin:0 0 20px;min-height:48px;padding-inline:20px}.stage{scroll-margin-top:14px}.reward-next{width:100%;margin-top:12px;min-height:46px}.reward-next[hidden]{display:none}@media(max-width:690px){.quest-start{width:100%}}
 </style>
 </head>
 <body>
@@ -21,6 +22,7 @@ nav,.brief{background:var(--panel);border:1px solid var(--line);border-radius:17
 <main>
 <p class="eyebrow">The art of play</p><h1>7 days. 7 quests.</h1>
 <p class="intro">Play at your own pace. Try each mission in real life, then return to mark it complete.</p>
+<button class="action quest-start" id="quest-start" type="button">Start DAY 01</button>
 <div class="layout">
 <nav aria-label="Missions">
 <div class="map-head"><h2>Laneway city mission map</h2><button class="view-toggle" id="toggle-view" type="button">List view</button></div>
@@ -31,9 +33,9 @@ nav,.brief{background:var(--panel);border:1px solid var(--line);border-radius:17
 <div class="bar" role="progressbar" aria-label="Missions completed" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0"><span></span></div>
 <div class="extras"><strong id="streak" aria-live="polite"></strong><div id="check-ins" class="days" aria-label="Last seven days of check-ins"></div><p>Do or replay a quest on seven consecutive days for +100 bonus XP. One check-in per day.</p></div>
 </nav>
-<section class="stage" aria-label="Current mission">
+<section class="stage" id="current-mission" aria-label="Current mission">
 <video id="gameplay" controls playsinline muted preload="metadata" aria-label="Gameplay briefing"></video>
-<div class="brief"><p id="day" class="eyebrow"></p><h2 id="title"></h2><p id="heading"></p><p id="objective" class="muted"></p><fieldset id="choices" class="choice-set"><legend>Choose how to play</legend><div id="choice-buttons"></div></fieldset><p id="choice-note" class="choice-note" aria-live="polite" hidden></p><div class="actions" id="actions"></div><p class="status" id="status" role="status"></p></div>
+<div class="brief"><p id="day" class="eyebrow"></p><h2 id="title" tabindex="-1"></h2><p id="heading"></p><p id="objective" class="muted"></p><fieldset id="choices" class="choice-set"><legend>Choose how to play</legend><div id="choice-buttons"></div></fieldset><p id="choice-note" class="choice-note" aria-live="polite" hidden></p><div class="actions" id="actions"></div><p class="status" id="status" role="status"></p></div>
 <section class="brief secret" id="secret" hidden aria-labelledby="secret-title">
 <span class="badge">Quest Master</span>
 <p class="eyebrow" id="secret-state">Secret mission unlocked</p>
@@ -44,7 +46,7 @@ nav,.brief{background:var(--panel);border:1px solid var(--line);border-radius:17
 </section></div>
 </main>
 <dialog id="briefing" class="wide-dialog" aria-labelledby="briefing-title"><form method="dialog"><button class="action secondary">Close briefing</button></form><h2 id="briefing-title"></h2><p id="briefing-choice" class="choice-note" hidden></p><video id="briefing-video" controls playsinline muted preload="none" aria-label="Full-screen mission briefing"></video></dialog>
-<dialog id="reward" aria-labelledby="reward-label"><form method="dialog"><button class="action secondary" aria-label="Close reward">Close</button></form><img id="reward-image" alt=""><p id="reward-label"></p><p id="reward-total" class="reward-total"></p></dialog>
+<dialog id="reward" aria-labelledby="reward-label"><form method="dialog"><button class="action secondary" aria-label="Close reward">Close</button></form><img id="reward-image" alt=""><p id="reward-label"></p><p id="reward-total" class="reward-total"></p><button class="action reward-next" id="reward-next" type="button" hidden></button></dialog>
 <dialog id="discovery" aria-labelledby="discovery-title"><form method="dialog"><button class="action secondary">Close</button></form><h2 id="discovery-title"></h2><p id="discovery-story"></p></dialog>
 <script>
 const quests = [
@@ -310,7 +312,9 @@ function showReward(index, earned = 0) {
  const label = '+100 ' + quests[index][3] + ' XP';
  get('reward-image').src = 'DAY' + number(index) + '_02.png';
  get('reward-image').alt = 'Mission passed. ' + label;
- get('reward-label').textContent = label;
+ get('reward-label').textContent = 'Mission passed · ' + label;
+ get('reward-next').hidden = !earned;
+ get('reward-next').textContent = index + 1 < quests.length ? 'Continue to DAY ' + number(index + 1) : 'Reveal secret mission';
  get('reward').showModal();
  const total = progress.completed * 100 + (streaks(progress.dates, localDay()).best >= streakDays ? streakXP : 0);
  const counter = get('reward-total');
@@ -337,6 +341,10 @@ function button(label, action, secondary = false) {
 }
 function render() {
  const completed = progress.completed;
+ const returning = completed > 0 || progress.dates.length > 0 || progress.found.length > 0 || Object.keys(progress.choices).length > 0;
+ get('quest-start').textContent = completed === quests.length
+  ? progress.secretDone ? 'Replay the quests' : 'Open secret mission'
+  : (returning ? 'Continue DAY ' : 'Start DAY ') + number(completed);
  const streak = streaks(progress.dates, localDay());
  const bonus = streak.best >= streakDays ? streakXP : 0;
  get('score').textContent = completed * 100 + bonus + ' XP';
@@ -407,6 +415,24 @@ function render() {
   actions.append(button('View secret mission', () => get('secret-title').focus(), true));
  }
 }
+function goToMission(index) {
+ selected = index;
+ render();
+ get('title').focus({preventScroll: true});
+ get('current-mission').scrollIntoView({block: 'start'});
+}
+get('quest-start').addEventListener('click', () => {
+ if (progress.completed === quests.length && !progress.secretDone) {
+  get('secret-title').focus();
+  return;
+ }
+ goToMission(progress.completed === quests.length ? 0 : progress.completed);
+});
+get('reward-next').addEventListener('click', () => {
+ get('reward').close();
+ if (progress.completed === quests.length) get('secret-title').focus();
+ else goToMission(progress.completed);
+});
 get('toggle-view').addEventListener('click', () => {
  const showList = get('missions').hidden;
  get('missions').hidden = !showList;
